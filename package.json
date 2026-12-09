@@ -1,0 +1,39 @@
+{
+  "name": "veroid-monorepo",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "VeroID Enterprise eKYC, Biometric Face OTP & Anti-Spoofing Platform",
+  "packageManager": "bun@1.4.5",
+  "workspaces": [
+    "packages/*",
+    "apps/*"
+  ],
+  "scripts": {
+    "build:wasm": "cargo build --manifest-path crates/veroid-edge-core/Cargo.toml --target wasm32-unknown-unknown --release",
+    "typecheck": "bun --filter '@veroid/*' typecheck",
+    "build:sdk": "bun --filter @veroid/web-sdk-types build && bun --filter @veroid/web-sdk build",
+    "build:demo": "bun --filter @veroid/demo-playground build",
+    "build:admin": "bun --filter @veroid/admin-portal build",
+    "build": "bun run build:wasm && bun run build:sdk && bun run build:demo && bun run build:admin",
+    "lint": "oxlint packages apps scripts",
+    "test:web": "vitest run",
+    "test:rust": "cargo test --workspace",
+    "test:ai": "PYTHONPATH=services/ai-engine services/ai-engine/.venv/bin/python -m pytest services/ai-engine/tests -v",
+    "test:e2e": "cargo build -p veroid-api-gateway && bun scripts/verify_e2e.mjs",
+    "test": "bun run lint && bun run typecheck && bun run test:web && bun run test:rust && bun run test:ai",
+    "models:download": "python3 scripts/download_models.py",
+    "benchmark:biometrics": "PYTHONPATH=services/ai-engine services/ai-engine/.venv/bin/python scripts/run_biometric_benchmark.py",
+    "dev:ai": "PYTHONPATH=services/ai-engine services/ai-engine/.venv/bin/python -m uvicorn veroid_ai.app:fastapi_app --host 127.0.0.1 --port 8090",
+    "dev:gateway": "cargo run -p veroid-api-gateway",
+    "dev:demo": "bun --filter @veroid/demo-playground dev",
+    "dev:admin": "bun --filter @veroid/admin-portal dev"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.11",
+    "oxlint": "^1.97.0",
+    "tsrs": "7.1.0-rc.1",
+    "vite": "^8.4.2",
+    "vitest": "^5.1.2"
+  }
+}

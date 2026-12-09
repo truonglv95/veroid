@@ -1,0 +1,11 @@
+{
+  "name": "@veroid/admin-portal",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "typecheck": "tsrs --noEmit -p tsconfig.json",
+    "dev": "vite --port 3030",
+    "build": "vite build"
+  }
+}

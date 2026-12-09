@@ -1,0 +1,6 @@
+apiVersion: v2
+name: veroid-onprem
+description: VeroID Enterprise On-Premise Banking eKYC, Web Face OTP & Pluggable PAD Platform
+type: application
+version: 0.2.0
+appVersion: "0.2.0"

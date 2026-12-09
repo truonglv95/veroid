@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>VeroID Real ONNX Playground — SCRFD + AdaFace + MiniFASNetV2 + VietOCR</title>
+  <style>
+    body {
+      margin: 0;
+      padding: 26px 20px;
+      background: #020617;
+      color: #f8fafc;
+      font-family: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    }
+    .layout {
+      max-width: 1120px;
+      margin: 0 auto;
+      display: grid;
+      grid-template-columns: 460px 1fr;
+      gap: 24px;
+      align-items: start;
+    }
+    @media (max-width: 920px) {
+      .layout { grid-template-columns: 1fr; }
+    }
+    .panel {
+      background: #0f172a;
+      border: 1px solid rgba(148, 163, 184, 0.2);
+      border-radius: 18px;
+      padding: 20px;
+    }
+    h1 { font-size: 18.5px; margin: 0 0 4px; }
+    h2 { font-size: 14px; margin: 16px 0 8px; color: #38bdf8; }
+    p.sub { color: #94a3b8; font-size: 12.5px; margin: 0 0 14px; }
+    label { display: block; font-size: 12px; color: #94a3b8; margin: 9px 0 4px; }
+    select, input[type="text"] {
+      width: 100%;
+      box-sizing: border-box;
+      padding: 8px 11px;
+      border-radius: 9px;
+      border: 1px solid rgba(148, 163, 184, 0.28);
+      background: #020617;
+      color: #f8fafc;
+      font-size: 13px;
+    }
+    .lab-box {
+      margin-top: 14px;
+      padding: 12px;
+      border-radius: 12px;
+      background: rgba(15, 98, 254, 0.08);
+      border: 1px solid rgba(59, 130, 246, 0.25);
+    }
+    .lab-row {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .lab-btn {
+      flex: 1;
+      background: #0f62fe;
+      color: #fff;
+      border: 0;
+      border-radius: 9px;
+      padding: 9px 12px;
+      font-size: 12.5px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .lab-btn.alt {
+      background: #059669;
+    }
+    .admin-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 12px;
+    }
+    .admin-bar button {
+      background: rgba(56, 189, 248, 0.14);
+      color: #7dd3fc;
+      border: 1px solid rgba(56, 189, 248, 0.3);
+      border-radius: 8px;
+      padding: 6px 10px;
+      font-size: 11.5px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    pre {
+      background: #020617;
+      border: 1px solid rgba(148, 163, 184, 0.18);
+      border-radius: 12px;
+      padding: 14px;
+      font-size: 11.5px;
+      overflow-x: auto;
+      color: #a5f3fc;
+      max-height: 360px;
+    }
+    .hidden { display: none; }
+  </style>
+</head>
+<body>
+  <div class="layout">
+    <div>
+      <veroid-ekyc
+        id="veroidWidget"
+        gateway-url="http://127.0.0.1:8080"
+        wasm-url="/wasm/veroid_edge_core.wasm"
+        flow-type="face_otp"
+        pad-mode="shadow_eval"
+        customer-id="cust_bank_001"
+        transaction-id="TXN_IB_500M_VND"
+        enable-voice="false"
+        locale="vi"
+      ></veroid-ekyc>
+    </div>
+
+    <div class="panel">
+      <h1>VeroID Real ONNX Neural Inference Console</h1>
+      <p class="sub">SCRFD 2.5G · AdaFace IR-50 (512-D) · MiniFASNet-V2 PAD · PP-OCRv4 + VietOCR</p>
+
+      <label>Nghiệp vụ Webcam (&lt;veroid-ekyc&gt;)</label>
+      <select id="flowSelect">
+        <option value="face_otp">Internet Banking Web Face OTP (&lt; 1.5s)</option>
+        <option value="onboarding">3-Step FINCO / Chứng khoán eKYC (GTTT 2 mặt + Selfie)</option>
+        <option value="face_deduplication">1:N Multi-Accounting Fraud Dedup</option>
+      </select>
+
+      <label>Chế độ Pluggable PAD Router</label>
+      <select id="padSelect">
+        <option value="shadow_eval">Shadow Eval (MiniFASNet OEM-Sim + Chấm ngầm 3D In-House)</option>
+        <option value="in_house_only">100% In-House (MiniFASNet-V2 + 3D Lambertian Chromatic)</option>
+        <option value="oem_ibeta_l2">100% Stateless Passive PAD Container</option>
+      </select>
+
+      <label>Customer ID</label>
+      <input type="text" id="custInput" value="cust_bank_001" />
+
+      <div class="lab-box">
+        <h2 style="margin-top:0">Test Nhanh Inference Ảnh Thật (Upload Ảnh CCCD / Chân Dung)</h2>
+        <div class="lab-row">
+          <button class="lab-btn" id="uploadCccdTestBtn">1. Upload Ảnh CCCD (Chạy VietOCR + SCRFD)</button>
+          <button class="lab-btn alt" id="uploadSelfieTestBtn">2. Upload Ảnh Selfie (Chạy AdaFace + MiniFASNet)</button>
+        </div>
+        <input type="file" id="labCccdFile" accept="image/*" class="hidden" />
+        <input type="file" id="labSelfieFile" accept="image/*" class="hidden" />
+      </div>
+
+      <div class="admin-bar">
+        <button data-ep="/v1/admin/models/status">ONNX Models Status</button>
+        <button data-ep="/.well-known/jwks.json">Ed25519 JWKS</button>
+        <button data-ep="/v1/admin/license/status">On-Prem License</button>
+        <button data-ep="/v1/admin/billing/summary">Billing Ledger</button>
+        <button data-ep="/v1/admin/pad/shadow-stats">Shadow PAD Stats</button>
+        <button data-ep="/v1/admin/reviews">Manual Review Queue</button>
+      </div>
+
+      <label>Kết quả Suy Luận ONNX Thật &amp; Ed25519 Attestation Token</label>
+      <pre id="outputLog">Sẵn sàng — Bấm "ONNX Models Status", dùng Webcam bên trái, hoặc Upload ảnh thật ở khung trên...</pre>
+    </div>
+  </div>
+
+  <script type="module" src="/src/main.ts"></script>
+</body>
+</html>

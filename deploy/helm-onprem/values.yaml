@@ -1,0 +1,32 @@
+replicaCount:
+  gateway: 2
+  aiEngine: 2
+
+images:
+  gateway: registry.bank.internal/veroid/api-gateway:0.2.0
+  aiEngine: registry.bank.internal/veroid/ai-engine:0.2.0
+  qdrant: registry.bank.internal/qdrant/qdrant:v1.13.0
+
+license:
+  secretName: veroid-offline-license
+  mountPath: /etc/veroid/license.vrd
+
+modelVault:
+  pvcName: veroid-encrypted-models-pvc
+  mountPath: /var/lib/veroid/models
+
+padRouter:
+  defaultMode: shadow_eval
+  oemIbetaL2Endpoint: ""
+
+database:
+  # Leave empty for single-node SQLite WAL, or set postgres://veroid:pass@pg-primary:5432/veroid for multi-replica HA
+  url: ""
+  redisUrl: ""
+
+s3Vault:
+  # Leave endpoint empty for Local PVC AES-256-GCM vault, or set MinIO/S3 endpoint for shared object storage
+  endpoint: ""
+  bucket: veroid-audit-vault
+  region: ap-southeast-1
+  accessKeySecretName: veroid-s3-credentials

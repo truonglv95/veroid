@@ -1,0 +1,58 @@
+{
+  "models": [
+    {
+      "name": "yunet_edge_face_5pt",
+      "path": "edge/face_detection_yunet_2023mar.onnx",
+      "size_bytes": 232589,
+      "sha256": "8f2383e4dd3cfbb4553ea8718107fc0423210dc964f9f4280604804ed2552fa4"
+    },
+    {
+      "name": "adaface_ir50_ms1mv2",
+      "path": "server/adaface_ir50_ms1mv2.onnx",
+      "size_bytes": 174398313,
+      "sha256": "a3c1b24e4271c98526d7b840c9d18e57ee281c6782675ace3e09e79dcedd98e8"
+    },
+    {
+      "name": "minifasnet_v2_pad",
+      "path": "server/minifasnet_v2.onnx",
+      "size_bytes": 1744116,
+      "sha256": "d7b3cd9ba8a7ceb13baa8c4720902e27ca3112eff52f926c08804af6b6eecc7b"
+    },
+    {
+      "name": "ppocr_v4_det",
+      "path": "server/ppocr_v4_det.onnx",
+      "size_bytes": 4745517,
+      "sha256": "d2a7720d45a54257208b1e13e36a8479894cb74155a5efe29462512d42f49da9"
+    },
+    {
+      "name": "scrfd_2.5g_bnkps",
+      "path": "server/scrfd_2.5g_bnkps.onnx",
+      "size_bytes": 3291737,
+      "sha256": "3f1ac54e769cb5fd76eda11ac3c088eed78d1f51a935a839d04d49b0e770219e"
+    },
+    {
+      "name": "vietocr_vgg_decoder",
+      "path": "server/vietocr/vgg_decoder.onnx",
+      "size_bytes": 39588449,
+      "sha256": "a77eb69679c27fa9a1ecc7903bb45b53b52cb37a03cf3d6cd93718c0b3c7aaa9"
+    },
+    {
+      "name": "vietocr_vgg_encoder_graph",
+      "path": "server/vietocr/vgg_encoder.onnx",
+      "size_bytes": 655806,
+      "sha256": "37528399f7f4f166300a7701bfcf648765829211ba00c02b2952831278d5a185"
+    },
+    {
+      "name": "vietocr_vgg_encoder_weights",
+      "path": "server/vietocr/vgg_encoder.onnx.data",
+      "size_bytes": 113246208,
+      "sha256": "395df00d340fbb987e07315568cf567575cf31f7f962544734fec6ebe7c84b9e"
+    },
+    {
+      "name": "vietocr_vocab",
+      "path": "server/vietocr/vocab.json",
+      "size_bytes": 457,
+      "sha256": "b4ec9437ef82d952a65c101ea7ec6748a7168777c2d84cdb6a1bba7540bd163d"
+    }
+  ]
+}

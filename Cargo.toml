@@ -1,0 +1,28 @@
+[workspace]
+resolver = "3"
+members = [
+    "crates/veroid-protocol",
+    "crates/veroid-edge-core",
+    "crates/veroid-mobile-ffi",
+    "services/api-gateway",
+]
+
+[workspace.package]
+version = "0.2.0"
+edition = "2024"
+rust-version = "1.85"
+license = "Apache-2.0"
+authors = ["VeroID Engineering"]
+
+[workspace.dependencies]
+serde = { version = "1.0.229", features = ["derive"] }
+serde_json = "1.0.157"
+aes-gcm = { version = "0.11.1", default-features = false, features = ["aes", "alloc"] }
+hmac = "0.13.0"
+sha2 = "0.11.3"
+hkdf = "0.13.0"
+x25519-dalek = { version = "3.0.0", default-features = false, features = ["precomputed-tables", "static_secrets", "zeroize"] }
+ed25519-dalek = { version = "3.0.0", default-features = false, features = ["alloc", "fast", "zeroize"] }
+hex = "0.4.3"
+base64 = "0.23.1"
+thiserror = "2.0.21"

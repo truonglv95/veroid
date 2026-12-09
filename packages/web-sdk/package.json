@@ -1,0 +1,26 @@
+{
+  "name": "@veroid/web-sdk",
+  "version": "0.1.0",
+  "description": "VeroID Enterprise Web Components SDK (Shadow DOM + Rust WASM Edge Core + Anti-VirtualCam)",
+  "type": "module",
+  "main": "./dist/veroid-web-sdk.umd.cjs",
+  "module": "./dist/veroid-web-sdk.js",
+  "types": "./dist/types/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/types/index.d.ts",
+      "import": "./dist/veroid-web-sdk.js",
+      "require": "./dist/veroid-web-sdk.umd.cjs"
+    }
+  },
+  "dependencies": {
+    "@veroid/web-sdk-types": "workspace:*",
+    "onnxruntime-web": "^1.31.1"
+  },
+  "scripts": {
+    "typecheck": "tsrs --noEmit -p tsconfig.json",
+    "build:types": "tsrs --emitDeclarationOnly --outDir ./dist/types -p tsconfig.json",
+    "build:bundle": "vite build",
+    "build": "bun run build:types && bun run build:bundle"
+  }
+}

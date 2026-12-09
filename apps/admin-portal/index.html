@@ -1,0 +1,220 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>VeroID Enterprise Risk &amp; Manual Review Portal</title>
+  <style>
+    :root {
+      --bg: #020617;
+      --surface: #0f172a;
+      --border: rgba(148, 163, 184, 0.2);
+      --primary: #0f62fe;
+      --green: #10b981;
+      --red: #ef4444;
+      --amber: #f59e0b;
+    }
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: #f8fafc;
+      font-family: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    }
+    header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 16px 28px;
+      border-bottom: 1px solid var(--border);
+      background: rgba(15, 23, 42, 0.85);
+    }
+    .title { font-size: 17px; font-weight: 700; }
+    .subtitle { font-size: 12px; color: #94a3b8; }
+    .container { max-width: 1200px; margin: 0 auto; padding: 24px 28px; }
+    .kpis {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap: 14px;
+      margin-bottom: 22px;
+    }
+    .kpi {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 16px;
+    }
+    .kpi-label { font-size: 11.5px; color: #94a3b8; }
+    .kpi-val { font-size: 22px; font-weight: 700; margin-top: 6px; color: #38bdf8; }
+    .grid {
+      display: grid;
+      grid-template-columns: 1.35fr 1fr;
+      gap: 20px;
+      align-items: start;
+    }
+    @media (max-width: 960px) { .grid { grid-template-columns: 1fr; } }
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 18px;
+      margin-bottom: 20px;
+    }
+    h2 { font-size: 15px; margin: 0 0 12px; color: #e2e8f0; }
+    table { width: 100%; border-collapse: collapse; font-size: 12.5px; }
+    th, td { text-align: left; padding: 9px 8px; border-bottom: 1px solid rgba(148,163,184,0.12); }
+    th { color: #94a3b8; font-weight: 600; }
+    .pill {
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 600;
+    }
+    .pill.pending { background: rgba(245,158,11,0.18); color: #fcd34d; }
+    .pill.approved { background: rgba(16,185,129,0.18); color: #6ee7b7; }
+    .pill.rejected { background: rgba(239,68,68,0.18); color: #fca5a5; }
+    button {
+      border: 0;
+      border-radius: 8px;
+      padding: 7px 11px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      color: #fff;
+      background: var(--primary);
+    }
+    button.approve { background: var(--green); }
+    button.reject { background: var(--red); }
+    button.ghost { background: rgba(148,163,184,0.18); color: #e2e8f0; }
+    input, select {
+      width: 100%;
+      box-sizing: border-box;
+      padding: 8px 10px;
+      margin-bottom: 8px;
+      border-radius: 8px;
+      border: 1px solid rgba(148,163,184,0.28);
+      background: #020617;
+      color: #f8fafc;
+      font-size: 12.5px;
+    }
+    .evidence-box {
+      margin-top: 12px;
+      padding: 12px;
+      border-radius: 12px;
+      background: #020617;
+      border: 1px solid var(--border);
+    }
+    .evidence-box img {
+      max-width: 100%;
+      max-height: 240px;
+      border-radius: 10px;
+      display: block;
+      margin-bottom: 10px;
+    }
+    pre {
+      background: #020617;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px;
+      font-size: 11.5px;
+      color: #a5f3fc;
+      overflow-x: auto;
+      max-height: 220px;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div>
+      <div class="title">VeroID Enterprise Risk &amp; Operations Portal v1.0</div>
+      <div class="subtitle">Manual Review Queue · Encrypted Audit Vault · Multi-Tenant HMAC Keys · Qdrant Watchlist</div>
+    </div>
+    <button id="refreshAllBtn" class="ghost">Làm mới dữ liệu</button>
+  </header>
+
+  <div class="container">
+    <div class="kpis">
+      <div class="kpi"><div class="kpi-label">Hồ sơ chờ Hậu Kiểm</div><div class="kpi-val" id="kpiPending">--</div></div>
+      <div class="kpi"><div class="kpi-label">Qdrant Vectors (KH / Watchlist)</div><div class="kpi-val" id="kpiVectors">--</div></div>
+      <div class="kpi"><div class="kpi-label">Shadow PAD Đồng Thuận</div><div class="kpi-val" id="kpiShadow">--</div></div>
+      <div class="kpi"><div class="kpi-label">Tổng Sự Kiện Billing ACID</div><div class="kpi-val" id="kpiBilling">--</div></div>
+    </div>
+
+    <div class="grid">
+      <div>
+        <div class="card">
+          <h2>Hàng Đợi Hậu Kiểm (Manual Review Queue)</h2>
+          <table>
+            <thead>
+              <tr>
+                <th>Review ID</th>
+                <th>Tenant / KH</th>
+                <th>Lý do</th>
+                <th>PAD / Face</th>
+                <th>Trạng thái</th>
+                <th>Thao tác</th>
+              </tr>
+            </thead>
+            <tbody id="reviewsTbody"></tbody>
+          </table>
+
+          <div class="evidence-box" id="evidenceInspector" style="display:none">
+            <h2 id="evidenceTitle">Bằng chứng giải mã từ AES-256-GCM Object Vault</h2>
+            <img id="evidenceImg" alt="Decrypted biometric evidence" />
+            <input type="text" id="reviewerNoteInput" placeholder="Ghi chú thẩm định tín dụng / rủi ro..." />
+            <div style="display:flex;gap:8px">
+              <button class="approve" id="approveBtn">Phê duyệt &amp; Cấp Ed25519 JWS</button>
+              <button class="reject" id="rejectBtn">Từ chối Gian lận</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <h2>Danh Sách Đối Tác (Multi-Tenant API Key &amp; Rate Limit)</h2>
+          <table>
+            <thead>
+              <tr>
+                <th>Tenant ID</th>
+                <th>Access Key</th>
+                <th>HMAC Bắt Buộc</th>
+                <th>Rate Limit</th>
+                <th>PAD Mặc Định</th>
+              </tr>
+            </thead>
+            <tbody id="tenantsTbody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div>
+        <div class="card">
+          <h2>Tạo Đối Tác Ngân Hàng / CTCK Mới</h2>
+          <input type="text" id="newTenantId" placeholder="Mã đối tác (vd: ssi_securities)" />
+          <input type="text" id="newTenantName" placeholder="Tên hiển thị (vd: Chứng khoán SSI)" />
+          <input type="text" id="newTenantRps" value="150" placeholder="Giới hạn RPS" />
+          <select id="newTenantPad">
+            <option value="shadow_eval">Shadow Eval (OEM + In-House)</option>
+            <option value="in_house_only">In-House 3D PAD Only</option>
+            <option value="oem_ibeta_l2">OEM iBeta Level 2 Only</option>
+          </select>
+          <button id="createTenantBtn" style="width:100%">Cấp AccessKey &amp; SecretKey HMAC</button>
+        </div>
+
+        <div class="card">
+          <h2>Đăng Ký Khuôn Mặt Vào Qdrant Fraud Watchlist 1:N</h2>
+          <input type="text" id="wlTenant" value="finco_vn_demo" placeholder="Tenant ID" />
+          <input type="text" id="wlSuspectId" placeholder="Mã đối tượng (vd: fraud_ring_01)" />
+          <input type="file" id="wlFile" accept="image/*" />
+          <button id="enrollWatchlistBtn" class="reject" style="width:100%">Trích AdaFace 512-D &amp; Đưa Vào Danh Sách Đen</button>
+        </div>
+
+        <div class="card">
+          <h2>Nhật Ký Phản Hồi Hệ Thống</h2>
+          <pre id="adminLog">Sẵn sàng kết nối tới Gateway :8080...</pre>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script type="module" src="/src/main.ts"></script>
+</body>
+</html>

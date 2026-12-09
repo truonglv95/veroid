@@ -1,0 +1,19 @@
+[package]
+name = "veroid-protocol"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+description = "Shared X25519 ECDH envelope, Ed25519 JWS/License, 3D Flash Liveness challenge, and wire types between VeroID WASM/Mobile SDKs and Rust Gateway"
+
+[dependencies]
+serde.workspace = true
+serde_json.workspace = true
+aes-gcm.workspace = true
+hmac.workspace = true
+sha2.workspace = true
+hkdf.workspace = true
+x25519-dalek.workspace = true
+ed25519-dalek.workspace = true
+hex.workspace = true
+base64.workspace = true
+thiserror.workspace = true

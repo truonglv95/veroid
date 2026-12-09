@@ -1,0 +1,14 @@
+{
+  "name": "@veroid/demo-playground",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "dependencies": {
+    "@veroid/web-sdk": "workspace:*"
+  },
+  "scripts": {
+    "typecheck": "tsrs --noEmit -p tsconfig.json",
+    "dev": "vite --port 3020",
+    "build": "vite build"
+  }
+}
